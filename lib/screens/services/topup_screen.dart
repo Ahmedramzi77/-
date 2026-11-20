@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/pricing.dart';
@@ -24,6 +25,8 @@ class TopupScreen extends StatefulWidget {
 }
 
 class _TopupScreenState extends State<TopupScreen> {
+  static const _balancePaymentNumber = '77123456';
+
   final _phoneCtrl = TextEditingController();
   final _amountCtrl = TextEditingController();
   final _qtyCtrl = TextEditingController();
@@ -574,6 +577,7 @@ class _TopupScreenState extends State<TopupScreen> {
                                 horizontal: 14, vertical: 4),
                             child: _QueryResultCard(
                               title: _queryTitle ?? 'نتيجة الاستعلام',
+                              number: _target,
                               data: _queryResult!,
                               onClose: () =>
                                   setState(() => _queryResult = null),
@@ -1053,6 +1057,51 @@ class _TopupScreenState extends State<TopupScreen> {
   Color _textOn(Color color) =>
       color.computeLuminance() > .55 ? const Color(0xFF4E2A12) : color;
 
+  Widget _balancePaymentCard(Color accent) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accent.withValues(alpha: .35)),
+        boxShadow: const [
+          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.account_balance_wallet_outlined, color: accent),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('رقم تسديد الرصيد',
+                    style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700)),
+                SizedBox(height: 3),
+                Text(_balancePaymentNumber,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'نسخ رقم التسديد',
+            onPressed: () async {
+              await Clipboard.setData(
+                  const ClipboardData(text: _balancePaymentNumber));
+              if (mounted) showMsg(context, 'تم نسخ رقم التسديد');
+            },
+            icon: Icon(Icons.copy, color: accent),
+          ),
+        ],
+      ),
+    );
+  }
+
   String? _queryTypeFor(String pid) => switch (pid) {
         'yemen_mobile' => 'yem_balance',
         'yemen_4g' => 'yem4g_query',
@@ -1179,6 +1228,8 @@ class _TopupScreenState extends State<TopupScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        _balancePaymentCard(accent),
         const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -2129,20 +2180,58 @@ class _TopupScreenState extends State<TopupScreen> {
 
 class _QueryResultCard extends StatelessWidget {
   final String title;
+  final String number;
   final Json data;
   final VoidCallback onClose;
   const _QueryResultCard({
     required this.title,
+    required this.number,
     required this.data,
     required this.onClose,
   });
 
   @override
   Widget build(BuildContext context) {
+    final location = data['location'] is Map
+        ? Map<String, dynamic>.from(data['location'] as Map)
+        : const <String, dynamic>{};
+    String? valueFor(List<String> keys) {
+      for (final key in keys) {
+        final value = data[key] ?? location[key];
+        if (value != null && '$value'.trim().isNotEmpty) return '$value';
+      }
+      return null;
+    }
+
+    final governorate = valueFor([
+      'governorate',
+      'province',
+      'governorateName',
+      'provinceName',
+      'المحافظة',
+      'المحافظه',
+    ]);
+    final district = valueFor([
+      'district',
+      'directorate',
+      'districtName',
+      'directorateName',
+      'المديرية',
+      'المديريه',
+    ]);
+    final locationText = data['location'] is String
+        ? '${data['location']}'.trim()
+        : valueFor(['city', 'area', 'cityName', 'areaName', 'المدينة', 'المنطقة']);
     final offers = data['offers'] is List
         ? (data['offers'] as List).whereType<Map>().toList()
         : const <Map>[];
     final rows = <(String, String)>[];
+    if (number.trim().isNotEmpty) rows.add(('رقم المشترك', number));
+    if (governorate != null) rows.add(('المحافظة', governorate));
+    if (district != null) rows.add(('المديرية', district));
+    if (governorate == null && district == null && locationText != null) {
+      rows.add(('الموقع', locationText));
+    }
     if (data['balance'] != null) rows.add(('الرصيد', '${data['balance']}'));
     if (data['remainAmount'] != null) {
       rows.add(('المتبقي', '${data['remainAmount']}'));
