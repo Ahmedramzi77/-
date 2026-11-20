@@ -1,0 +1,38 @@
+name: alyousifi_net
+description: "ط§ظ„ظٹظˆط³ظپظٹ ظ†طھ - طھط·ط¨ظٹظ‚ طھط³ط¯ظٹط¯ ط§ظ„ط¨ط§ظ‚ط§طھ ظˆط§ظ„ط®ط¯ظ…ط§طھ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹط© ظ…ط¹ ظ„ظˆط­ط© ط¥ط¯ط§ط±ط© ظƒط§ظ…ظ„ط© ط¹ط¨ط± Supabase."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Supabase Backend
+  supabase_flutter: ^2.12.4
+
+  # State / UI / Utilities
+  provider: ^6.1.5
+  intl: ^0.20.2
+  google_fonts: ^6.3.2
+  shared_preferences: ^2.5.3
+  image_picker: ^1.2.1
+  url_launcher: ^6.3.2
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/operators/
+
