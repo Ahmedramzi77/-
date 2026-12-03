@@ -1,8 +1,8 @@
 name: alyousifi_net
-description: "ط§ظ„ظٹظˆط³ظپظٹ ظ†طھ - طھط·ط¨ظٹظ‚ طھط³ط¯ظٹط¯ ط§ظ„ط¨ط§ظ‚ط§طھ ظˆط§ظ„ط®ط¯ظ…ط§طھ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹط© ظ…ط¹ ظ„ظˆط­ط© ط¥ط¯ط§ط±ط© ظƒط§ظ…ظ„ط© ط¹ط¨ط± Supabase."
+description: "ط§ظ„ظٹظˆط³ظپظٹ ظ†طھ - طھط·ط¨ظٹظ‚ طھط³ط¯ظٹط¯ ط§ظ„ط¨ط§ظ‚ط§طھ ظˆط§ظ„ط®ط¯ظ…ط§طھ ط§ظ„ط¥ظ„ظƒطھط±ظ" 
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.8.1
@@ -35,4 +35,3 @@ flutter:
   assets:
     - assets/logo.png
     - assets/operators/
-
